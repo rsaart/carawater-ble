@@ -14,11 +14,11 @@ class CarawaterEntity(Entity):
     def __init__(self, pump: CarawaterPump, key: str, name: str) -> None:
         self.pump = pump
         self._attr_unique_id = f"{pump.address}_{key}"
-        self._attr_name = name
+        self._attr_translation_key = key  # name from translations/<lang>.json
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, pump.address)},
             connections={(CONNECTION_BLUETOOTH, pump.address)},
-            name="Veepump", manufacturer="Carawater / Seaflo", model="ISP 15",
+            translation_key="pump", manufacturer="Carawater / Seaflo", model="ISP",
         )
 
     async def async_added_to_hass(self) -> None:

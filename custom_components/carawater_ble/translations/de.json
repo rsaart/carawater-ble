@@ -1,0 +1,99 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": {
+        "description": "Wasserpumpe {name} ({address}) hinzufügen?"
+      },
+      "user": {
+        "description": "Bluetooth-MAC-Adresse der Pumpe",
+        "data": {
+          "address": "MAC"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Diese Pumpe ist bereits eingerichtet"
+    }
+  },
+  "device": {
+    "pump": {
+      "name": "Wasserpumpe"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pinge": {
+        "name": "Spannung"
+      },
+      "vool": {
+        "name": "Strom"
+      },
+      "rohk_bar": {
+        "name": "Druck"
+      },
+      "rohk_toores": {
+        "name": "Druck roh (psi?)"
+      },
+      "vee_temp": {
+        "name": "Wassertemperatur"
+      },
+      "vooluhulk": {
+        "name": "Durchfluss"
+      },
+      "tana_l": {
+        "name": "Heute"
+      },
+      "kokku_l": {
+        "name": "Gesamt"
+      },
+      "aste": {
+        "name": "Druckstufe"
+      },
+      "veakood": {
+        "name": "Fehlercode"
+      },
+      "b2": {
+        "name": "Statusbyte b2"
+      },
+      "b3": {
+        "name": "Byte b3"
+      },
+      "viivitus_min": {
+        "name": "Verzögerung"
+      },
+      "paise": {
+        "name": "Paketkopf"
+      }
+    },
+    "binary_sensor": {
+      "sees": {
+        "name": "Eingeschaltet"
+      },
+      "tootab": {
+        "name": "Läuft"
+      },
+      "uhendus": {
+        "name": "Bluetooth verbunden"
+      }
+    },
+    "switch": {
+      "pump": {
+        "name": "Pumpe"
+      },
+      "hoia_uhendust": {
+        "name": "Bluetooth-Verbindung"
+      }
+    },
+    "select": {
+      "aste_valik": {
+        "name": "Druckstufe einstellen",
+        "state": {
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        }
+      }
+    }
+  }
+}

@@ -15,5 +15,85 @@
     "abort": {
       "already_configured": "This pump is already configured"
     }
+  },
+  "device": {
+    "pump": {
+      "name": "Water pump"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pinge": {
+        "name": "Voltage"
+      },
+      "vool": {
+        "name": "Current"
+      },
+      "rohk_bar": {
+        "name": "Pressure"
+      },
+      "rohk_toores": {
+        "name": "Pressure raw (psi?)"
+      },
+      "vee_temp": {
+        "name": "Water temperature"
+      },
+      "vooluhulk": {
+        "name": "Flow"
+      },
+      "tana_l": {
+        "name": "Today"
+      },
+      "kokku_l": {
+        "name": "Total"
+      },
+      "aste": {
+        "name": "Pressure level"
+      },
+      "veakood": {
+        "name": "Error code"
+      },
+      "b2": {
+        "name": "Status byte b2"
+      },
+      "b3": {
+        "name": "Byte b3"
+      },
+      "viivitus_min": {
+        "name": "Delay"
+      },
+      "paise": {
+        "name": "Packet header"
+      }
+    },
+    "binary_sensor": {
+      "sees": {
+        "name": "Switched on"
+      },
+      "tootab": {
+        "name": "Running"
+      },
+      "uhendus": {
+        "name": "Bluetooth connected"
+      }
+    },
+    "switch": {
+      "pump": {
+        "name": "Pump"
+      },
+      "hoia_uhendust": {
+        "name": "Bluetooth connection"
+      }
+    },
+    "select": {
+      "aste_valik": {
+        "name": "Pressure level setting",
+        "state": {
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        }
+      }
+    }
   }
 }

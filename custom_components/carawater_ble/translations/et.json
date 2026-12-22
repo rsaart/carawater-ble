@@ -2,9 +2,98 @@
   "config": {
     "flow_title": "{name}",
     "step": {
-      "confirm": { "description": "Lisa veepump {name} ({address})?" },
-      "user": { "description": "Pumba Bluetoothi MAC-aadress", "data": { "address": "MAC" } }
+      "confirm": {
+        "description": "Lisa veepump {name} ({address})?"
+      },
+      "user": {
+        "description": "Pumba Bluetoothi MAC-aadress",
+        "data": {
+          "address": "MAC"
+        }
+      }
     },
-    "abort": { "already_configured": "Pump on juba lisatud" }
+    "abort": {
+      "already_configured": "Pump on juba lisatud"
+    }
+  },
+  "device": {
+    "pump": {
+      "name": "Veepump"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pinge": {
+        "name": "Pinge"
+      },
+      "vool": {
+        "name": "Voolutarve"
+      },
+      "rohk_bar": {
+        "name": "Rõhk"
+      },
+      "rohk_toores": {
+        "name": "Rõhk toores (psi?)"
+      },
+      "vee_temp": {
+        "name": "Vee temperatuur"
+      },
+      "vooluhulk": {
+        "name": "Vooluhulk"
+      },
+      "tana_l": {
+        "name": "Täna"
+      },
+      "kokku_l": {
+        "name": "Kokku"
+      },
+      "aste": {
+        "name": "Rõhuaste"
+      },
+      "veakood": {
+        "name": "Veakood"
+      },
+      "b2": {
+        "name": "Olekubait b2"
+      },
+      "b3": {
+        "name": "Bait b3"
+      },
+      "viivitus_min": {
+        "name": "Viivitus"
+      },
+      "paise": {
+        "name": "Paketi päis"
+      }
+    },
+    "binary_sensor": {
+      "sees": {
+        "name": "Sisse lülitatud"
+      },
+      "tootab": {
+        "name": "Töötab"
+      },
+      "uhendus": {
+        "name": "Bluetooth ühendus olek"
+      }
+    },
+    "switch": {
+      "pump": {
+        "name": "Pump"
+      },
+      "hoia_uhendust": {
+        "name": "Bluetooth ühendus"
+      }
+    },
+    "select": {
+      "aste_valik": {
+        "name": "Rõhuaste seade",
+        "state": {
+          "1": "1",
+          "2": "2",
+          "3": "3"
+        }
+      }
+    }
   }
 }

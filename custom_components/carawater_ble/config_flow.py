@@ -33,7 +33,7 @@ class CarawaterConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         assert self._info
         if user_input is not None:
-            return self.async_create_entry(title="Veepump", data={CONF_ADDRESS: self._info.address})
+            return self.async_create_entry(title="Carawater ISP", data={CONF_ADDRESS: self._info.address})
         self._set_confirm_only()
         return self.async_show_form(
             step_id="confirm",
@@ -45,7 +45,7 @@ class CarawaterConfigFlow(ConfigFlow, domain=DOMAIN):
             address = user_input[CONF_ADDRESS].upper()
             await self.async_set_unique_id(address)
             self._abort_if_unique_id_configured()
-            return self.async_create_entry(title="Veepump", data={CONF_ADDRESS: address})
+            return self.async_create_entry(title="Carawater ISP", data={CONF_ADDRESS: address})
         found = [i.address for i in async_discovered_service_info(self.hass, connectable=True) if _is_pump(i)]
         default = found[0] if found else ""
         return self.async_show_form(
