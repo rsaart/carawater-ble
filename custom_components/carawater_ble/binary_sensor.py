@@ -6,15 +6,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import CarawaterConfigEntry
+from .const import PICTURE
 from .entity import CarawaterEntity
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CarawaterConfigEntry, add: AddEntitiesCallback) -> None:
     p = entry.runtime_data
     add([Sees(p, "sees", "Sisse lülitatud"), Tootab(p, "tootab", "Töötab"), Uhendus(p, "uhendus", "Bluetooth ühendus olek")])
-
-
-PILT = "/local/carawater/pump_{}.svg?v=1"
 
 
 class Sees(CarawaterEntity, BinarySensorEntity):
@@ -27,7 +25,7 @@ class Sees(CarawaterEntity, BinarySensorEntity):
     @property
     def entity_picture(self) -> str:
         d = self.pump.data
-        return PILT.format("tootab" if d.tootab else "sees" if d.sees else "valjas")
+        return PICTURE.format("tootab" if d.tootab else "sees" if d.sees else "valjas")
 
     @property
     def is_on(self):

@@ -2,7 +2,7 @@
 
 Unofficial Home Assistant custom integration for **Carawater ISP** (Seaflo-based) smart water pumps used in motorhomes and caravans. Connects over Bluetooth LE through Home Assistant's own Bluetooth stack (local adapter or ESPHome Bluetooth proxy). No cloud.
 
-**Status:** early (v0.3.0), tested on one pump (ISP 15). Sensors: voltage, current, pressure, water temperature, flow, litres today/total, on/running state. Controls: pump on/off and pressure level.
+**Status:** early (v0.3.1), tested on one pump (ISP 15). Sensors: voltage, current, pressure, water temperature, flow, litres today/total, on/running state. Controls: pump on/off and pressure level.
 
 ## Install (Marketplace, HA 2026.11+)
 1. Settings → Marketplace → **Add from link** → `rsaart/carawater-ble` → Add.
@@ -12,8 +12,18 @@ Unofficial Home Assistant custom integration for **Carawater ISP** (Seaflo-based
 
 The switch **"Bluetooth connection"** releases the pump so the phone app can connect; turn it back on afterwards.
 
+## Notes and limits
+- **Pressure scale is not yet verified** against the app (assumed psi/10 → bar). Raw value is exposed as a diagnostic sensor.
+- **Do not switch the pump on with no water in the system** – it will run dry trying to build pressure.
+- Sending a command writes the pump's timer bytes as zeros: **timers set in the phone app are cleared.**
+- After a Home Assistant restart the pump reconnects by itself, usually within a few minutes.
+- Pump pictures (off / on / running) are served by the integration itself (`/carawater_ble_static/`).
+
+## Credits
+Protocol details cross-checked with [toms2k84/Blackforest-Vanlife-SmartCamper](https://github.com/toms2k84/Blackforest-Vanlife-SmartCamper) (ESPHome bridge, MIT) and [geierwally1978/carawater-isp15-ble](https://github.com/geierwally1978/carawater-isp15-ble).
+
 ## Disclaimer
-Not affiliated with Carawater or Seaflo. Protocol reverse engineered from BLE traffic. Use at your own risk.
+Not affiliated with Carawater or Seaflo. Protocol reverse engineered from the official app and BLE traffic. Use at your own risk.
 
 ## License
 MIT

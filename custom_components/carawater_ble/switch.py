@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import CarawaterConfigEntry
+from .const import PICTURE
 from .entity import CarawaterEntity
 
 
@@ -32,7 +33,7 @@ class Pump(CarawaterEntity, SwitchEntity):
     @property
     def entity_picture(self) -> str:
         d = self.pump.data
-        return "/local/carawater/pump_{}.svg?v=1".format("tootab" if d.tootab else "sees" if d.sees else "valjas")
+        return PICTURE.format("tootab" if d.tootab else "sees" if d.sees else "valjas")
 
     async def async_turn_on(self, **kwargs) -> None:
         await self.pump.send_mode(sees=True)
