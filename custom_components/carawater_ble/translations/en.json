@@ -1,0 +1,10 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": { "description": "Lisa veepump {name} ({address})?" },
+      "user": { "description": "Pumba Bluetoothi MAC-aadress", "data": { "address": "MAC" } }
+    },
+    "abort": { "already_configured": "Pump on juba lisatud" }
+  }
+}
