@@ -2,7 +2,7 @@
 
 Unofficial Home Assistant custom integration for **Carawater ISP** (Seaflo-based) smart water pumps used in motorhomes and caravans. Connects over Bluetooth LE through Home Assistant's own Bluetooth stack (local adapter or ESPHome Bluetooth proxy). No cloud.
 
-**Status:** early (v0.4.1), tested on one pump (ISP 15). Sensors: voltage, current, pressure, water temperature, flow, litres today/total, on/running state. Controls: pump on/off and pressure level.
+**Status:** early (v0.5.0), tested on one pump (ISP 15). Sensors: voltage, current, pressure, water temperature, flow, litres today/total, on/running state. Controls: pump on/off and pressure level.
 
 ## Install (Marketplace, HA 2026.11+)
 1. Settings → Marketplace → **Add from link** → `rsaart/carawater-ble` → Add.
@@ -13,7 +13,7 @@ Unofficial Home Assistant custom integration for **Carawater ISP** (Seaflo-based
 The switch **"Bluetooth connection"** releases the pump so the phone app can connect; turn it back on afterwards.
 
 ## Languages
-English, Estonian (eesti), German (Deutsch) – follows the Home Assistant user language. Translations welcome (`custom_components/carawater_ble/translations/`).
+English, Estonian (eesti), German (Deutsch). Entity and device names follow the Home Assistant **system** language by default; choose a fixed language under *Configure* (integration options). Translations welcome (`custom_components/carawater_ble/translations/`).
 
 ## Notes and limits
 - **Pressure scale is not yet verified** against the app (assumed psi/10 → bar). Raw value is exposed as a diagnostic sensor.

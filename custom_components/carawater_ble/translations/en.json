@@ -95,5 +95,26 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Names language",
+        "description": "Language of entity and device names. 'Automatic' follows the Home Assistant system language. Restart not needed.",
+        "data": {
+          "language": "Names language"
+        }
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatic (system language)",
+        "et": "Eesti",
+        "en": "English",
+        "de": "Deutsch"
+      }
+    }
   }
 }

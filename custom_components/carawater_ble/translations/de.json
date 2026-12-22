@@ -95,5 +95,26 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sprache der Namen",
+        "description": "Sprache der Entitäts- und Gerätenamen. „Automatisch“ folgt der Systemsprache von Home Assistant. Kein Neustart nötig.",
+        "data": {
+          "language": "Sprache der Namen"
+        }
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatisch (Systemsprache)",
+        "et": "Eesti",
+        "en": "English",
+        "de": "Deutsch"
+      }
+    }
   }
 }

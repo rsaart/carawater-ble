@@ -7,3 +7,5 @@ FRAME_LEN = 150
 PSI_TO_BAR = 0.0689476
 STATIC_URL = "/carawater_ble_static"
 PICTURE = STATIC_URL + "/pump_{}.svg?v=2"
+CONF_LANGUAGE = "language"
+LANGUAGES = ["auto", "et", "en", "de"]

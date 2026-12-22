@@ -95,5 +95,26 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nimede keel",
+        "description": "Olemite ja seadme nimede keel. „Automaatne“ järgib Home Assistanti süsteemi keelt. Taaskäivitust pole vaja.",
+        "data": {
+          "language": "Nimede keel"
+        }
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automaatne (süsteemi keel)",
+        "et": "Eesti",
+        "en": "English",
+        "de": "Deutsch"
+      }
+    }
   }
 }

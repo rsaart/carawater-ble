@@ -84,6 +84,7 @@ class CarawaterPump:
         self.name = name
         self.data = PumpData()
         self.connected = False
+        self.names: dict | None = None  # fixed-language names (option)
         self.hoia_uhendust = True  # lüliti „Bluetooth ühendus“ (välja = äpp saab ühenduda)
         self._client: BleakClient | None = None
         self._buf = bytearray()
