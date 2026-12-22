@@ -37,6 +37,9 @@ IKOONID = {
 }
 
 
+TAPSUS = {"pinge": 1, "vool": 1, "rohk_bar": 2, "rohk_toores": 1, "vee_temp": 1, "vooluhulk": 1, "tana_l": 0, "kokku_l": 0}
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: CarawaterConfigEntry, add: AddEntitiesCallback) -> None:
     add(PumpSensor(entry.runtime_data, *s) for s in SENSORS)
 
@@ -51,6 +54,7 @@ class PumpSensor(CarawaterEntity, SensorEntity):
         if diag:
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._attr_icon = IKOONID.get(key)
+        self._attr_suggested_display_precision = TAPSUS.get(key)
 
     @property
     def available(self) -> bool:
