@@ -12,7 +12,7 @@ from .entity import CarawaterEntity
 
 async def async_setup_entry(hass: HomeAssistant, entry: CarawaterConfigEntry, add: AddEntitiesCallback) -> None:
     p = entry.runtime_data
-    add([Sees(p, "sees", "Sisse lülitatud"), Tootab(p, "tootab", "Töötab"), Uhendus(p, "uhendus", "Bluetooth ühendus olek")])
+    add([Sees(p, "sees", "Sisse lülitatud"), Tootab(p, "tootab", "Töötab"), Uhendus(p, "uhendus", "Bluetooth ühendus olek"), Viga(p, "viga", "Pumba viga")])
 
 
 class Sees(CarawaterEntity, BinarySensorEntity):
@@ -47,3 +47,18 @@ class Uhendus(CarawaterEntity, BinarySensorEntity):
     @property
     def is_on(self):
         return self.pump.connected
+
+
+class Viga(CarawaterEntity, BinarySensorEntity):
+    """On when the pump reports any fault (code != 0)."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    @property
+    def available(self) -> bool:
+        return self.pump.data.viimane is not None
+
+    @property
+    def is_on(self):
+        c = self.pump.data.veakood
+        return None if c is None else c != 0

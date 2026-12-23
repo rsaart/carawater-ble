@@ -64,6 +64,22 @@
       },
       "paise": {
         "name": "Paketkopf"
+      },
+      "veakood_tekst": {
+        "name": "Fehler",
+        "state": {
+          "ok": "Kein Fehler",
+          "filter": "Filterfehler",
+          "low_voltage": "Niederspannung",
+          "over_voltage": "Überspannung",
+          "over_current": "Überstrom",
+          "over_temperature": "Übertemperatur",
+          "sensor": "Sensorfehler",
+          "leakage": "Leckage",
+          "dry_running": "Trockenlauf",
+          "pressure_sensor": "Drucksensorfehler",
+          "unknown": "Unbekannter Fehler"
+        }
       }
     },
     "binary_sensor": {
@@ -75,6 +91,9 @@
       },
       "uhendus": {
         "name": "Bluetooth verbunden"
+      },
+      "viga": {
+        "name": "Pumpenfehler"
       }
     },
     "switch": {

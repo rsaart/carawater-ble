@@ -207,7 +207,8 @@ class CarawaterPump:
         if len(self._buf) > 600:
             self._buf.clear()
         while len(self._buf) >= FRAME_LEN:
-            d = parse_frame(bytes(self._buf[:FRAME_LEN]))
+            raw = bytes(self._buf[:FRAME_LEN])
+            d = parse_frame(raw)
             if d is None:
                 _LOGGER.warning("%s: vigane pakett b1=%02X", self.address, self._buf[1])
                 del self._buf[0]
@@ -215,6 +216,8 @@ class CarawaterPump:
                     del self._buf[0]
                 continue
             del self._buf[:FRAME_LEN]
+            if d.veakood and d.veakood != self.data.veakood:
+                _LOGGER.warning("%s: pumba viga %s, pakett: %s", self.address, d.veakood, raw.hex(" "))
             self.data = d
             self._last_frame = self.hass.loop.time()
             self.hass.loop.call_soon_threadsafe(self._notify)

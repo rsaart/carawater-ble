@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import CarawaterConfigEntry
+from .const import FAULT_OPTIONS, FAULTS
 from .entity import CarawaterEntity
 
 # võti, nimi, ühik, device_class, state_class, diagnostika, väli
@@ -41,7 +42,7 @@ TAPSUS = {"pinge": 1, "vool": 1, "rohk_bar": 2, "rohk_toores": 1, "vee_temp": 1,
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CarawaterConfigEntry, add: AddEntitiesCallback) -> None:
-    add(PumpSensor(entry.runtime_data, *s) for s in SENSORS)
+    add([*(PumpSensor(entry.runtime_data, *s) for s in SENSORS), FaultText(entry.runtime_data, "veakood_tekst", "")])
 
 
 class PumpSensor(CarawaterEntity, SensorEntity):
@@ -63,3 +64,24 @@ class PumpSensor(CarawaterEntity, SensorEntity):
     @property
     def native_value(self):
         return getattr(self.pump.data, self._key)
+
+
+class FaultText(CarawaterEntity, SensorEntity):
+    """Fault code as text (translated enum)."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = FAULT_OPTIONS
+    _attr_icon = "mdi:alert-circle-outline"
+
+    @property
+    def available(self) -> bool:
+        return self.pump.data.viimane is not None
+
+    @property
+    def native_value(self):
+        code = self.pump.data.veakood
+        return None if code is None else FAULTS.get(code, "unknown")
+
+    @property
+    def extra_state_attributes(self):
+        return {"code": self.pump.data.veakood}

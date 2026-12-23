@@ -64,6 +64,22 @@
       },
       "paise": {
         "name": "Packet header"
+      },
+      "veakood_tekst": {
+        "name": "Fault",
+        "state": {
+          "ok": "No fault",
+          "filter": "Filter fault",
+          "low_voltage": "Low voltage",
+          "over_voltage": "Over voltage",
+          "over_current": "Over current",
+          "over_temperature": "Over temperature",
+          "sensor": "Sensor fault",
+          "leakage": "Leakage",
+          "dry_running": "Dry running",
+          "pressure_sensor": "Pressure sensor fault",
+          "unknown": "Unknown fault"
+        }
       }
     },
     "binary_sensor": {
@@ -75,6 +91,9 @@
       },
       "uhendus": {
         "name": "Bluetooth connected"
+      },
+      "viga": {
+        "name": "Pump fault"
       }
     },
     "switch": {

@@ -64,6 +64,22 @@
       },
       "paise": {
         "name": "Paketi päis"
+      },
+      "veakood_tekst": {
+        "name": "Viga",
+        "state": {
+          "ok": "Korras",
+          "filter": "Filtri viga",
+          "low_voltage": "Madal pinge",
+          "over_voltage": "Liiga kõrge pinge",
+          "over_current": "Liiga suur vool",
+          "over_temperature": "Ülekuumenemine",
+          "sensor": "Anduri viga",
+          "leakage": "Leke",
+          "dry_running": "Kuivkäik",
+          "pressure_sensor": "Rõhuanduri viga",
+          "unknown": "Tundmatu viga"
+        }
       }
     },
     "binary_sensor": {
@@ -75,6 +91,9 @@
       },
       "uhendus": {
         "name": "Bluetooth ühendus olek"
+      },
+      "viga": {
+        "name": "Pumba viga"
       }
     },
     "switch": {
