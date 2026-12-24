@@ -1,4 +1,4 @@
-"""Seadistus: Bluetoothi avastus (tootja-ID 0x8984 / nimi ISP_ / SEAFLO_) või käsitsi MAC."""
+"""Config flow: Bluetooth discovery (manufacturer ID 0x8984 / name ISP_ / SEAFLO_) or manual MAC."""
 from __future__ import annotations
 
 from typing import Any

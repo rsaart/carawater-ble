@@ -12,7 +12,7 @@ from . import CarawaterConfigEntry
 from .const import FAULT_OPTIONS, FAULTS
 from .entity import CarawaterEntity
 
-# võti, nimi, ühik, device_class, state_class, diagnostika, väli
+# key, name, unit, device_class, state_class, diagnostic, field
 SENSORS = [
     ("pinge", "Pinge", UnitOfElectricPotential.VOLT, SensorDeviceClass.VOLTAGE, SensorStateClass.MEASUREMENT, False),
     ("vool", "Voolutarve", UnitOfElectricCurrent.AMPERE, SensorDeviceClass.CURRENT, SensorStateClass.MEASUREMENT, False),

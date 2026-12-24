@@ -2,7 +2,7 @@
 
 Unofficial Home Assistant custom integration for **Carawater ISP** (Seaflo-based) smart water pumps used in motorhomes and caravans. Connects over Bluetooth LE through Home Assistant's own Bluetooth stack (local adapter or ESPHome Bluetooth proxy). No cloud.
 
-**Status:** early (v0.6.0), tested on one pump (ISP 15). Sensors: voltage, current, pressure, water temperature, flow, litres today/total, on/running state. Controls: pump on/off and pressure level. Faults: fault code as text (dry running, leakage, over current, …) and a problem sensor.
+**Status:** early (v0.7.0), tested on one pump (ISP 15). Sensors: voltage, current, pressure, water temperature, flow, litres today/total, on/running state. Controls: pump on/off, pressure level and **Reset fault** (same as the app's Reset button). Faults: fault code as text (dry running, leakage, over current, …) and a problem sensor. Diagnostic sensors show the app settings *leak detection* and *buzzer*.
 
 ## Install (Marketplace, HA 2026.11+)
 1. Settings → Marketplace → **Add from link** → `rsaart/carawater-ble` → Add.
@@ -18,7 +18,8 @@ English, Estonian (eesti), German (Deutsch). Entity and device names follow the 
 ## Notes and limits
 - **Pressure scale is not yet verified** against the app (assumed psi/10 → bar). Raw value is exposed as a diagnostic sensor.
 - **Do not switch the pump on with no water in the system** – it will run dry trying to build pressure.
-- Sending a command writes the pump's timer bytes as zeros: **timers set in the phone app are cleared.**
+- Sending a command writes the pump's timer bytes as zeros: **timers set in the phone app are cleared.** Minimum level and delay shutdown are copied from the pump and kept (v0.7.0).
+- The pump stops by itself on a fault (manual): leakage = 10 starts after the tap was closed (a dripping tap is enough), dry running = current < 3 A and pressure < 5 psi. Clear it with *Reset fault* after fixing the cause.
 - After a Home Assistant restart the pump reconnects by itself, usually within a few minutes.
 - Pump pictures (off / on / running) are served by the integration itself (`/carawater_ble_static/`).
 

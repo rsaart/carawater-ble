@@ -94,6 +94,12 @@
       },
       "viga": {
         "name": "Pumba viga"
+      },
+      "lekketuvastus": {
+        "name": "Lekketuvastus"
+      },
+      "helisignaal": {
+        "name": "Helisignaal"
       }
     },
     "switch": {
@@ -112,6 +118,11 @@
           "2": "2",
           "3": "3"
         }
+      }
+    },
+    "button": {
+      "lahtesta_viga": {
+        "name": "Lähtesta viga"
       }
     }
   },

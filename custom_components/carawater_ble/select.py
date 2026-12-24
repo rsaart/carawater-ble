@@ -1,4 +1,4 @@
-"""Rõhuaste 1/2/3 (pumba seade, b2 bit5-6)."""
+"""Pressure level 1/2/3 (pump setting, b2 bit5-6)."""
 from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity

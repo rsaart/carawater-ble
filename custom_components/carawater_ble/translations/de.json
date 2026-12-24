@@ -94,6 +94,12 @@
       },
       "viga": {
         "name": "Pumpenfehler"
+      },
+      "lekketuvastus": {
+        "name": "Leckageerkennung"
+      },
+      "helisignaal": {
+        "name": "Summer"
       }
     },
     "switch": {
@@ -112,6 +118,11 @@
           "2": "2",
           "3": "3"
         }
+      }
+    },
+    "button": {
+      "lahtesta_viga": {
+        "name": "Fehler zurücksetzen"
       }
     }
   },

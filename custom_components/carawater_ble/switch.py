@@ -1,5 +1,5 @@
-"""Lülitid: „Veepump“ (pumba sisse/välja – etapp B, Rene 22.12) ja „Bluetooth ühendus“
-(välja = HA vabastab ühenduse, telefoni äpp saab ühenduda; pumpa see ei lülita)."""
+"""Switches: "Pump" (on/off) and "Bluetooth connection"
+(off = HA releases the connection so the phone app can connect; does not switch the pump)."""
 from __future__ import annotations
 
 from homeassistant.components.switch import SwitchEntity
@@ -18,7 +18,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CarawaterConfigEntry, ad
 
 
 class Pump(CarawaterEntity, SwitchEntity):
-    """Pumba sisse/välja. Olek tuleb pumbalt (b2 bit0), mitte eeldusest."""
+    """Pump on/off. State comes from the pump (b2 bit0), not assumed."""
 
     _attr_icon = "mdi:pump"
 

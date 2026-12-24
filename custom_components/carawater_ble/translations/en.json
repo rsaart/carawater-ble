@@ -94,6 +94,12 @@
       },
       "viga": {
         "name": "Pump fault"
+      },
+      "lekketuvastus": {
+        "name": "Leak detection"
+      },
+      "helisignaal": {
+        "name": "Buzzer"
       }
     },
     "switch": {
@@ -112,6 +118,11 @@
           "2": "2",
           "3": "3"
         }
+      }
+    },
+    "button": {
+      "lahtesta_viga": {
+        "name": "Reset fault"
       }
     }
   },

@@ -1,7 +1,7 @@
-"""Ühendus pumbaga: BLE ühendus, FF01 teavitused, 150-baidise paketi parsimine.
+"""Pump link: BLE connection, FF01 notifications, 150-byte frame parsing, control commands.
 
-Etapp A: ainult lugemine. Pumbale saadetakse ainult kinnitus (ACK 55 MM HH WD CS),
-ja ainult siis, kui andmeid ei tule (see seab pumba kella, pumpa ei lülita).
+The pump streams a frame every 2 s without any ACK. An ACK (55 MM HH WD CS) is sent only
+when no data arrives for a while; it sets the pump clock and does not switch the pump.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from .const import CHAR_NOTIFY, CHAR_WRITE, FRAME_LEN, PSI_TO_BAR
 
 _LOGGER = logging.getLogger(__name__)
 RECONNECT_DELAY = 15
-ACK_AFTER = 20  # s ilma andmeteta -> üks ACK
+ACK_AFTER = 20  # seconds without data -> send one ACK
 
 
 @dataclass
@@ -42,6 +42,10 @@ class PumpData:
     veakood: int | None = None
     b2: int | None = None
     b3: int | None = None
+    b4: int | None = None
+    b5: int | None = None
+    lekketuvastus: bool | None = None
+    helisignaal: bool | None = None
     viivitus_min: int | None = None
     paise: int | None = None
     viimane: datetime | None = None
@@ -49,7 +53,7 @@ class PumpData:
 
 
 def parse_frame(b: bytes) -> PumpData | None:
-    """Parsib 150 B paketi. Tagastab None, kui päis või kontrollsumma ei klapi."""
+    """Parse a 150-byte frame. Returns None if the header or checksum does not match."""
     if len(b) < FRAME_LEN or b[0] != 0xAA or b[1] not in (0x93, 0x45):
         return None
     if sum(b[0:149]) & 0xFF != b[149]:
@@ -57,15 +61,17 @@ def parse_frame(b: bytes) -> PumpData | None:
     u16 = lambda i: b[i] | (b[i + 1] << 8)  # noqa: E731
     d = PumpData()
     d.paise = b[1]
-    d.b2, d.b3 = b[2], b[3]
+    d.b2, d.b3, d.b4, d.b5 = b[2], b[3], b[4], b[5]
     d.sees = bool(b[2] & 0x01)
+    d.lekketuvastus = bool(b[2] & 0x04)  # app setting "Leakage Switch"
+    d.helisignaal = bool(b[2] & 0x08)  # app setting "Buzzer"
     d.tootab = bool(b[2] & 0x10)
     d.aste = (b[2] >> 5) & 0x03
     d.viivitus_min = b[5] * 60 + b[4]
     d.pinge = b[6] / 10
     d.vool = b[8] / 10
-    d.rohk_toores = u16(10) / 10            # hüpotees: psi
-    d.rohk_bar = round(d.rohk_toores * PSI_TO_BAR, 2)  # KONTROLLIDA äpi näiduga
+    d.rohk_toores = u16(10) / 10            # assumption: psi
+    d.rohk_bar = round(d.rohk_toores * PSI_TO_BAR, 2)  # to be verified against the app
     d.vee_temp = u16(12) / 10
     d.vooluhulk = b[14] / 10
     d.tana_l = u16(16)
@@ -76,7 +82,7 @@ def parse_frame(b: bytes) -> PumpData | None:
 
 
 class CarawaterPump:
-    """Hoiab BLE ühendust ja teavitab olemeid."""
+    """Keeps the BLE connection and notifies entities."""
 
     def __init__(self, hass: HomeAssistant, address: str, name: str) -> None:
         self.hass = hass
@@ -85,7 +91,7 @@ class CarawaterPump:
         self.data = PumpData()
         self.connected = False
         self.names: dict | None = None  # fixed-language names (option)
-        self.hoia_uhendust = True  # lüliti „Bluetooth ühendus“ (välja = äpp saab ühenduda)
+        self.hoia_uhendust = True  # "Bluetooth connection" switch (off = phone app can connect)
         self._client: BleakClient | None = None
         self._buf = bytearray()
         self._listeners: list[Callable[[], None]] = []
@@ -93,7 +99,7 @@ class CarawaterPump:
         self._stop = False
         self._last_frame = 0.0
 
-    # --- olemitele ---
+    # --- entities ---
     @callback
     def add_listener(self, cb: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(cb)
@@ -104,7 +110,7 @@ class CarawaterPump:
         for cb in list(self._listeners):
             cb()
 
-    # --- elutsükkel ---
+    # --- lifecycle ---
     async def start(self) -> None:
         self._stop = False
         self._task = self.hass.async_create_background_task(self._loop(), f"carawater_{self.address}")
@@ -138,7 +144,7 @@ class CarawaterPump:
                 continue
             dev = bluetooth.async_ble_device_from_address(self.hass, self.address, connectable=True)
             if dev is None:
-                _LOGGER.debug("%s: pumpa pole levis", self.address)
+                _LOGGER.debug("%s: pump not in range", self.address)
                 await asyncio.sleep(RECONNECT_DELAY)
                 continue
             try:
@@ -149,7 +155,7 @@ class CarawaterPump:
                 await self._client.start_notify(CHAR_NOTIFY, self._on_rx)
                 self.connected = True
                 self._last_frame = self.hass.loop.time()
-                _LOGGER.info("%s: ühendatud", self.address)
+                _LOGGER.info("%s: connected", self.address)
                 self._notify()
                 ack_sent = False
                 while self._client and self._client.is_connected and self.hoia_uhendust and not self._stop:
@@ -158,7 +164,7 @@ class CarawaterPump:
                         await self._send_ack()
                         ack_sent = True
             except (BleakError, TimeoutError, asyncio.TimeoutError) as err:
-                _LOGGER.debug("%s: ühendus ebaõnnestus: %s", self.address, err)
+                _LOGGER.debug("%s: connection failed: %s", self.address, err)
             finally:
                 await self._disconnect()
             await asyncio.sleep(RECONNECT_DELAY)
@@ -166,7 +172,7 @@ class CarawaterPump:
     @callback
     def _on_disconnect(self, _client: BleakClient) -> None:
         self.connected = False
-        _LOGGER.info("%s: ühendus katkes", self.address)
+        _LOGGER.info("%s: disconnected", self.address)
         self.hass.loop.call_soon_threadsafe(self._notify)
 
     async def _send_ack(self) -> None:
@@ -177,26 +183,44 @@ class CarawaterPump:
             await self._client.write_gatt_char(CHAR_WRITE, bytes(v), response=False)
             _LOGGER.debug("%s: ACK %s", self.address, v.hex(" "))
         except BleakError as err:
-            _LOGGER.debug("%s: ACK ebaõnnestus: %s", self.address, err)
+            _LOGGER.debug("%s: ACK failed: %s", self.address, err)
 
     async def send_mode(self, sees: bool | None = None, aste: int | None = None) -> None:
-        """Juhtkäsk 60 B: AA 39 MODE 00 00 00 MM HH WD 00.. CS (toms2k84, kinnitatud ISP 15-l).
-        MODE = praegune b2, bit0 = sees, bit5-6 = aste 1-3; bit4 (töötab) ei saadeta."""
-        if not (self._client and self._client.is_connected):
-            raise BleakError("Pumbaga pole ühendust")
-        b2 = self.data.b2 if self.data.b2 is not None else 0x20
-        mode = b2 & ~0x11 & 0xFF
+        """Switch on/off and/or set the pressure level (1-3)."""
+        b2 = self._b2()
         if sees is None:
             sees = bool(b2 & 0x01)
         if aste is None:
             aste = (b2 >> 5) & 0x03 or 1
-        mode = (mode & ~0x60) | ((aste & 0x03) << 5) | (0x01 if sees else 0x00)
+        mode = (b2 & 0x0C) | ((aste & 0x03) << 5) | (0x01 if sees else 0x00)
+        await self._send(mode, f"sees={sees}, aste={aste}")
+
+    async def reset_fault(self) -> None:
+        """Clear the fault, same as the app's "Reset" button (resetSwitch = MODE bit1)."""
+        b2 = self._b2()
+        mode = (b2 & 0x6D) | 0x02  # keep on/off, leakage, buzzer, level; clear running bit
+        await self._send(mode, "reset")
+
+    def _b2(self) -> int:
+        if not (self._client and self._client.is_connected):
+            raise BleakError("No connection to the pump")
+        return self.data.b2 if self.data.b2 is not None else 0x20
+
+    async def _send(self, mode: int, what: str) -> None:
+        """Control command, 60 bytes (app v1.0.4 sendControlCommand):
+        AA 39 MODE MIN DLY_MIN DLY_H MM HH WD 00.. CS
+        MODE bit0 on, bit1 reset fault, bit2 leakage detection, bit3 buzzer, bit5-6 level
+        (bit7 = flow counter reset, never sent here). MIN = minimum level, DLY = delay
+        shutdown; these are copied from the pump's own frame so app settings stay as they are.
+        """
+        d = self.data
         t = dt_util.now()
         v = bytearray(60)
-        v[0], v[1], v[2] = 0xAA, 0x39, mode
+        v[0], v[1], v[2] = 0xAA, 0x39, mode & 0x6F
+        v[3], v[4], v[5] = d.b3 or 0, d.b4 or 0, d.b5 or 0
         v[6], v[7], v[8] = t.minute, t.hour, t.isoweekday()
         v[59] = sum(v[0:59]) & 0xFF
-        _LOGGER.info("%s: käsk MODE=0x%02X (sees=%s, aste=%s)", self.address, mode, sees, aste)
+        _LOGGER.info("%s: command MODE=0x%02X (%s): %s", self.address, v[2], what, v[:9].hex(" "))
         await self._client.write_gatt_char(CHAR_WRITE, bytes(v), response=False)
 
     def _on_rx(self, _char, data: bytearray) -> None:
@@ -210,14 +234,14 @@ class CarawaterPump:
             raw = bytes(self._buf[:FRAME_LEN])
             d = parse_frame(raw)
             if d is None:
-                _LOGGER.warning("%s: vigane pakett b1=%02X", self.address, self._buf[1])
+                _LOGGER.warning("%s: invalid frame b1=%02X", self.address, self._buf[1])
                 del self._buf[0]
                 while self._buf and self._buf[0] != 0xAA:
                     del self._buf[0]
                 continue
             del self._buf[:FRAME_LEN]
             if d.veakood and d.veakood != self.data.veakood:
-                _LOGGER.warning("%s: pumba viga %s, pakett: %s", self.address, d.veakood, raw.hex(" "))
+                _LOGGER.warning("%s: pump fault %s, frame: %s", self.address, d.veakood, raw.hex(" "))
             self.data = d
             self._last_frame = self.hass.loop.time()
             self.hass.loop.call_soon_threadsafe(self._notify)

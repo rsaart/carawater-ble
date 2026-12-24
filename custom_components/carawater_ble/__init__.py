@@ -1,4 +1,4 @@
-"""Carawater ISP (Seaflo) smart water pump over Bluetooth LE: sensors, on/off and pressure level."""
+"""Carawater ISP (Seaflo) smart water pump over Bluetooth LE: sensors, on/off, pressure level and fault reset."""
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
@@ -13,7 +13,7 @@ import json
 from .const import CONF_LANGUAGE, DOMAIN, STATIC_URL
 from .pump import CarawaterPump
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.SELECT]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.SELECT, Platform.BUTTON]
 
 type CarawaterConfigEntry = ConfigEntry[CarawaterPump]
 
