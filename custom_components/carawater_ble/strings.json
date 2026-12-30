@@ -94,12 +94,6 @@
       },
       "viga": {
         "name": "Pump fault"
-      },
-      "lekketuvastus": {
-        "name": "Leak detection"
-      },
-      "helisignaal": {
-        "name": "Buzzer"
       }
     },
     "switch": {
@@ -108,6 +102,12 @@
       },
       "hoia_uhendust": {
         "name": "Bluetooth connection"
+      },
+      "lekketuvastus_seade": {
+        "name": "Leak detection"
+      },
+      "helisignaal_seade": {
+        "name": "Buzzer"
       }
     },
     "select": {

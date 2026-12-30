@@ -195,6 +195,12 @@ class CarawaterPump:
         mode = (b2 & 0x0C) | ((aste & 0x03) << 5) | (0x01 if sees else 0x00)
         await self._send(mode, f"sees={sees}, aste={aste}")
 
+    async def set_setting(self, bit: int, on: bool) -> None:
+        """App setting bit in MODE: 0x04 leakage detection, 0x08 buzzer."""
+        b2 = self._b2()
+        mode = (b2 & 0x6D & ~bit) | (bit if on else 0)
+        await self._send(mode, f"setting 0x{bit:02X}={on}")
+
     async def reset_fault(self) -> None:
         """Clear the fault, same as the app's "Reset" button (resetSwitch = MODE bit1)."""
         b2 = self._b2()

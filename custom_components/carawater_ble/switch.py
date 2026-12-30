@@ -1,5 +1,6 @@
-"""Switches: "Pump" (on/off) and "Bluetooth connection"
-(off = HA releases the connection so the phone app can connect; does not switch the pump)."""
+"""Switches: "Pump" (on/off), "Bluetooth connection"
+(off = HA releases the connection so the phone app can connect; does not switch the pump),
+and the app settings "Leak detection" and "Buzzer"."""
 from __future__ import annotations
 
 from homeassistant.components.switch import SwitchEntity
@@ -14,7 +15,9 @@ from .entity import CarawaterEntity
 
 async def async_setup_entry(hass: HomeAssistant, entry: CarawaterConfigEntry, add: AddEntitiesCallback) -> None:
     p = entry.runtime_data
-    add([Pump(p, "pump", "Pump"), Hoia(p, "hoia_uhendust", "Bluetooth ühendus")])
+    add([Pump(p, "pump", "Pump"), Hoia(p, "hoia_uhendust", "Bluetooth ühendus"),
+         Seade(p, "lekketuvastus_seade", "Lekketuvastus", "lekketuvastus", 0x04, "mdi:water-alert"),
+         Seade(p, "helisignaal_seade", "Helisignaal", "helisignaal", 0x08, "mdi:volume-high")])
 
 
 class Pump(CarawaterEntity, SwitchEntity):
@@ -55,3 +58,28 @@ class Hoia(CarawaterEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs) -> None:
         await self.pump.set_hoia(False)
+
+
+class Seade(CarawaterEntity, SwitchEntity):
+    """Pump setting, same as in the app: leakage detection (MODE bit2), buzzer (bit3)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, pump, key, name, field, bit, icon) -> None:
+        super().__init__(pump, key, name)
+        self._field, self._bit = field, bit
+        self._attr_icon = icon
+
+    @property
+    def available(self) -> bool:
+        return self.pump.connected and self.pump.data.viimane is not None
+
+    @property
+    def is_on(self):
+        return getattr(self.pump.data, self._field)
+
+    async def async_turn_on(self, **kwargs) -> None:
+        await self.pump.set_setting(self._bit, True)
+
+    async def async_turn_off(self, **kwargs) -> None:
+        await self.pump.set_setting(self._bit, False)

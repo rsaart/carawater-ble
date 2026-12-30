@@ -12,9 +12,7 @@ from .entity import CarawaterEntity
 
 async def async_setup_entry(hass: HomeAssistant, entry: CarawaterConfigEntry, add: AddEntitiesCallback) -> None:
     p = entry.runtime_data
-    add([Sees(p, "sees", "Sisse lülitatud"), Tootab(p, "tootab", "Töötab"), Uhendus(p, "uhendus", "Bluetooth ühendus olek"), Viga(p, "viga", "Pumba viga"),
-         Seade(p, "lekketuvastus", "Lekketuvastus", "lekketuvastus", "mdi:water-alert"),
-         Seade(p, "helisignaal", "Helisignaal", "helisignaal", "mdi:volume-high")])
+    add([Sees(p, "sees", "Sisse lülitatud"), Tootab(p, "tootab", "Töötab"), Uhendus(p, "uhendus", "Bluetooth ühendus olek"), Viga(p, "viga", "Pumba viga")])
 
 
 class Sees(CarawaterEntity, BinarySensorEntity):
@@ -65,21 +63,3 @@ class Viga(CarawaterEntity, BinarySensorEntity):
         c = self.pump.data.veakood
         return None if c is None else c != 0
 
-
-class Seade(CarawaterEntity, BinarySensorEntity):
-    """Pump setting made in the app (read only): leakage detection, buzzer."""
-
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, pump, key, name, field, icon) -> None:
-        super().__init__(pump, key, name)
-        self._field = field
-        self._attr_icon = icon
-
-    @property
-    def available(self) -> bool:
-        return self.pump.data.viimane is not None
-
-    @property
-    def is_on(self):
-        return getattr(self.pump.data, self._field)

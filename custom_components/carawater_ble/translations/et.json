@@ -94,12 +94,6 @@
       },
       "viga": {
         "name": "Pumba viga"
-      },
-      "lekketuvastus": {
-        "name": "Lekketuvastus"
-      },
-      "helisignaal": {
-        "name": "Helisignaal"
       }
     },
     "switch": {
@@ -108,6 +102,12 @@
       },
       "hoia_uhendust": {
         "name": "Bluetooth ühendus"
+      },
+      "lekketuvastus_seade": {
+        "name": "Lekketuvastus"
+      },
+      "helisignaal_seade": {
+        "name": "Helisignaal"
       }
     },
     "select": {
