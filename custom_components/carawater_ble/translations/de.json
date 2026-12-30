@@ -80,6 +80,9 @@
           "pressure_sensor": "Drucksensorfehler",
           "unknown": "Unbekannter Fehler"
         }
+      },
+      "taimerid": {
+        "name": "Timer"
       }
     },
     "binary_sensor": {
@@ -118,11 +121,30 @@
           "2": "2",
           "3": "3"
         }
+      },
+      "viivitus_valik": {
+        "name": "Verzögerte Abschaltung",
+        "state": {
+          "off": "Aus",
+          "30min": "30 Min.",
+          "1h": "1 Std.",
+          "2h": "2 Std.",
+          "4h": "4 Std.",
+          "8h": "8 Std."
+        }
       }
     },
     "button": {
       "lahtesta_viga": {
         "name": "Fehler zurücksetzen"
+      },
+      "nulli_veekulu": {
+        "name": "Wasserverbrauch zurücksetzen"
+      }
+    },
+    "number": {
+      "min_tase": {
+        "name": "Mindestniveau"
       }
     }
   },

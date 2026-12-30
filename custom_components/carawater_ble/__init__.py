@@ -13,7 +13,7 @@ import json
 from .const import CONF_LANGUAGE, DOMAIN, STATIC_URL
 from .pump import CarawaterPump
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.SELECT, Platform.BUTTON]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.SELECT, Platform.BUTTON, Platform.NUMBER]
 
 type CarawaterConfigEntry = ConfigEntry[CarawaterPump]
 

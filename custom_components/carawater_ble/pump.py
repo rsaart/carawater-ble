@@ -47,6 +47,7 @@ class PumpData:
     lekketuvastus: bool | None = None
     helisignaal: bool | None = None
     viivitus_min: int | None = None
+    taimerid: bytes | None = None  # frame b21..b70: 10 app timers x 5 bytes
     paise: int | None = None
     viimane: datetime | None = None
     extra: dict = field(default_factory=dict)
@@ -68,6 +69,7 @@ def parse_frame(b: bytes) -> PumpData | None:
     d.tootab = bool(b[2] & 0x10)
     d.aste = (b[2] >> 5) & 0x03
     d.viivitus_min = b[5] * 60 + b[4]
+    d.taimerid = bytes(b[21:71])
     d.pinge = b[6] / 10
     d.vool = b[8] / 10
     d.rohk_toores = u16(10) / 10            # assumption: psi
@@ -212,19 +214,42 @@ class CarawaterPump:
             raise BleakError("No connection to the pump")
         return self.data.b2 if self.data.b2 is not None else 0x20
 
-    async def _send(self, mode: int, what: str) -> None:
+    async def set_min_level(self, value: int) -> None:
+        """App setting "Minimum Level" (b3)."""
+        await self._send(self._b2() & 0x6D, f"min={value}", min_level=value)
+
+    async def set_delay(self, minutes: int) -> None:
+        """App "Delay Shutdown": pump switches off after this time (0 = not enabled)."""
+        await self._send(self._b2() & 0x6D, f"delay={minutes} min", delay=minutes)
+
+    async def reset_flow(self) -> None:
+        """App "Flow Reset": clears the water usage counters (MODE bit7, level in bit5-6)."""
+        b2 = self._b2()
+        await self._send((b2 & 0x6D) | 0x80, "flow reset", allow_bit7=True)
+
+    async def _send(self, mode: int, what: str, min_level: int | None = None,
+                    delay: int | None = None, allow_bit7: bool = False) -> None:
         """Control command, 60 bytes (app v1.0.4 sendControlCommand):
-        AA 39 MODE MIN DLY_MIN DLY_H MM HH WD 00.. CS
-        MODE bit0 on, bit1 reset fault, bit2 leakage detection, bit3 buzzer, bit5-6 level
-        (bit7 = flow counter reset, never sent here). MIN = minimum level, DLY = delay
-        shutdown; these are copied from the pump's own frame so app settings stay as they are.
+        AA 39 MODE MIN DLY_MIN DLY_H MM HH WD T0..T9 (5 B each) CS
+        MODE bit0 on, bit1 reset fault, bit2 leakage detection, bit3 buzzer, bit5-6 level,
+        bit7 flow counter reset. MIN = minimum level, DLY = delay shutdown, T = app timers.
+        Values not being changed are copied from the pump's own frame, so app settings
+        and timers stay as they are.
         """
         d = self.data
         t = dt_util.now()
         v = bytearray(60)
-        v[0], v[1], v[2] = 0xAA, 0x39, mode & 0x6F
-        v[3], v[4], v[5] = d.b3 or 0, d.b4 or 0, d.b5 or 0
+        v[0], v[1], v[2] = 0xAA, 0x39, mode & (0xEF if allow_bit7 else 0x6F)
+        v[3] = (d.b3 or 0) if min_level is None else min_level & 0xFF
+        if delay is None:
+            v[4], v[5] = d.b4 or 0, d.b5 or 0
+        else:
+            v[4], v[5] = delay % 60, delay // 60
         v[6], v[7], v[8] = t.minute, t.hour, t.isoweekday()
+        if d.taimerid and len(d.taimerid) == 50:
+            v[9:59] = d.taimerid
+            for i in range(10):
+                v[9 + i * 5 + 2] &= 0x1F  # app sends the hour byte without upper bits
         v[59] = sum(v[0:59]) & 0xFF
         _LOGGER.info("%s: command MODE=0x%02X (%s): %s", self.address, v[2], what, v[:9].hex(" "))
         await self._client.write_gatt_char(CHAR_WRITE, bytes(v), response=False)

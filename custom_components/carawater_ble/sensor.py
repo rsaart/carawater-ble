@@ -42,7 +42,8 @@ TAPSUS = {"pinge": 1, "vool": 1, "rohk_bar": 2, "rohk_toores": 1, "vee_temp": 1,
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CarawaterConfigEntry, add: AddEntitiesCallback) -> None:
-    add([*(PumpSensor(entry.runtime_data, *s) for s in SENSORS), FaultText(entry.runtime_data, "veakood_tekst", "")])
+    add([*(PumpSensor(entry.runtime_data, *s) for s in SENSORS), FaultText(entry.runtime_data, "veakood_tekst", ""),
+         Timers(entry.runtime_data, "taimerid", "Taimerid")])
 
 
 class PumpSensor(CarawaterEntity, SensorEntity):
@@ -85,3 +86,42 @@ class FaultText(CarawaterEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         return {"code": self.pump.data.veakood}
+
+
+PAEVAD = ["E", "T", "K", "N", "R", "L", "P"]
+
+
+class Timers(CarawaterEntity, SensorEntity):
+    """App timers stored in the pump (frame b21..b70): number of enabled timers.
+    Attributes list each timer. Byte meaning from the app code; start/end order not verified."""
+
+    _attr_icon = "mdi:timer-outline"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def available(self) -> bool:
+        return self.pump.data.taimerid is not None
+
+    def _list(self):
+        t = self.pump.data.taimerid or b""
+        out = []
+        for i in range(0, min(len(t), 50), 5):
+            b0, b1, b2, b3, b4 = t[i:i + 5]
+            if not (b0 or b1 or b2 or b3 or b4):
+                continue
+            out.append({
+                "sees": bool(b0 & 1),
+                "paevad": [PAEVAD[d] for d in range(7) if (b0 >> 1) & (1 << d)],
+                "aeg_1": f"{b2 & 0x1F:02d}:{b1:02d}",
+                "aeg_2": f"{b4 & 0x1F:02d}:{b3:02d}",
+                "aste": (b4 >> 5) & 7,
+            })
+        return out
+
+    @property
+    def native_value(self):
+        return sum(1 for x in self._list() if x["sees"]) if self.pump.data.taimerid else None
+
+    @property
+    def extra_state_attributes(self):
+        return {"taimerid": self._list()}

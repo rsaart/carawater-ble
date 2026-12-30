@@ -80,6 +80,9 @@
           "pressure_sensor": "Rõhuanduri viga",
           "unknown": "Tundmatu viga"
         }
+      },
+      "taimerid": {
+        "name": "Taimerid"
       }
     },
     "binary_sensor": {
@@ -118,11 +121,30 @@
           "2": "2",
           "3": "3"
         }
+      },
+      "viivitus_valik": {
+        "name": "Viivitusega väljalülitus",
+        "state": {
+          "off": "Väljas",
+          "30min": "30 min",
+          "1h": "1 h",
+          "2h": "2 h",
+          "4h": "4 h",
+          "8h": "8 h"
+        }
       }
     },
     "button": {
       "lahtesta_viga": {
         "name": "Lähtesta viga"
+      },
+      "nulli_veekulu": {
+        "name": "Nulli veekulu"
+      }
+    },
+    "number": {
+      "min_tase": {
+        "name": "Minimaalne tase"
       }
     }
   },
